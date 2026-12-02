@@ -101,3 +101,10 @@ tick counts (`next()` from a `delay.reset` callback) reproduces a ROM task's sle
 (private repository).
 
 Last updated 2026-11-24 (holding the game over sequence in the game_ending queue); earlier 2026-10-29 (moved here from MPF-Godot-Packaging `fixes/mpf/virtual-pinball-vpinmame-answers.md`, PR #17; routing: MPF knowledge here, platform and packaging there).
+
+## GMC sounds: files by name, no `sounds:` section (MPF 0.8 + Godot, from Star Trek LE)
+GMC (the Godot MPF media controller) is not mpf-mc, and the sound config differs:
+- **Sounds are found by file name under `res://sounds`**; there is no `sounds:` config section (that was mpf-mc). A `sound_player` entry names the file (without extension) and GMC loads it from there.
+- **The sound_player volume is read by `GMCChannel`**, not by a sound definition: set the level in the player entry.
+- **The `sfx` bus is declared in `gmc.cfg` and created by `default_bus_layout.tres`**: a bus named in `gmc.cfg` that is missing from the layout does not exist at run time, so add it to both.
+Check by playing one sound from the console after a config change.
