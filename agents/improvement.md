@@ -143,6 +143,19 @@ canvas shader and `clip_children` are in its `fixes/godot/`.
 Before adding a 3D scene or a layer: list which pixels it draws that an opaque layer later covers, how often it must update, and what it
 allocates per frame (meshes, `Image`s, arrays). Check with the perf probe's frame times and the board's GPU counters, not the desktop's.
 
+## 2d. Video modes: a two-button game on the DMD (design, not built)
+
+Found while studying where a game's own video modes fit (Tron, 2026-12-25). Tags as elsewhere; the hold was run on the test bench, the rest is a design.
+
+| Point | What to do | Basis |
+|---|---|---|
+| Where | A scoop or VUK that already holds its ball while a show runs: count the video mode as one more reason to hold. One ball in play only, never with a multiball or a mode start waiting at the same shot | observed on Tron's bench: ball held 28 s, no ball search, no eject, mode clocks paused, one kick at the release |
+| Buttons | Disable the flippers (coils and hardware rules) for the length of the mode, and guard every other handler of the flipper switches (lane change, instant info, animation skip); enable them before the kick | code |
+| Safety | Tilt, slam and service menu end the mode; a hard time limit in the rules releases the ball whatever the display does | design |
+| Simulation | In the rules (MPF, Python), at a fixed step, with its own random generator; the display only draws the state it is sent. The button goes through MPF anyway, so this adds no round trip, and the test bench plays the mode without Godot | inferred; measure the button-to-picture delay on the slowest board before tuning |
+| Picture | One node with `_draw()` in 128x32 units: sharp in HD by the content scale, and checked on the classic 16-shade panel first (brightness and shape must carry what colour carries in HD) | design |
+| Content | Original games (name, rules, look, sound), never a copy of an arcade title; off by default, a row in `docs/rom_differences.md` | rules 1 and 3 above |
+
 ## 3. Owner decisions and ideas not built
 
 Per game, on its game page, with dates (Tron: [Tron-Legacy-MPF `docs/agents/README.md`](https://github.com/Ashram56/Tron-Legacy-MPF/blob/main/docs/agents/README.md)).
