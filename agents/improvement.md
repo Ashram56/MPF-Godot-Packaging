@@ -161,6 +161,8 @@ Found while studying where a game's own video modes fit (Tron, 2026-12-25). Tags
 | Course | Send each obstacle once, when it is made, and let the display move it with the same formula and clock; about 170 bytes a state, 2.4 KB for the first | observed |
 | News | Words over the course hide what comes: one line at the top edge | owner decision |
 | Balance | Give the simulation a pilot (it plays the demonstration too) and run it on many seeds, exact, then some steps late, then hands off: every course must be finished by the first and none by the last | observed |
+| Score multipliers | A timed multiplier the player can plan for must be able to meet the video mode: check that no "mode running" test refuses the start while it runs, and stop its clock during the mode (on Tron both were wrong). Show the multiplied values in the mode | observed on the test bench |
+| Sure way in | Beside the random draw, a sequence of shots (an existing named combo) that guarantees the next start, kept per player until played, announced once and then shown on the score display | owner decision |
 | Content | Original games (name, rules, look, sound), never a copy of an arcade title; off by default, a row in `docs/rom_differences.md` | rules 1 and 3 above |
 
 ## 3. Owner decisions and ideas not built
