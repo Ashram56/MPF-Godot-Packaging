@@ -143,9 +143,9 @@ canvas shader and `clip_children` are in its `fixes/godot/`.
 Before adding a 3D scene or a layer: list which pixels it draws that an opaque layer later covers, how often it must update, and what it
 allocates per frame (meshes, `Image`s, arrays). Check with the perf probe's frame times and the board's GPU counters, not the desktop's.
 
-## 2d. Video modes: a two-button game on the DMD (design, not built)
+## 2d. Video modes: a two-button game on the DMD
 
-Found while studying where a game's own video modes fit (Tron, 2026-12-25). Tags as elsewhere; the hold was run on the test bench, the rest is a design.
+Found while studying where a game's own video modes fit (Tron, 2026-12-25). Tags as elsewhere. Built there on 2026-12-26 as a 3D game (`game/tron/mini_game_sims.py`, `mini_games.gd`).
 
 | Point | What to do | Basis |
 |---|---|---|
@@ -153,7 +153,14 @@ Found while studying where a game's own video modes fit (Tron, 2026-12-25). Tags
 | Buttons | Disable the flippers (coils and hardware rules) for the length of the mode, and guard every other handler of the flipper switches (lane change, instant info, animation skip); enable them before the kick | code |
 | Safety | Tilt, slam and service menu end the mode; a hard time limit in the rules releases the ball whatever the display does | design |
 | Simulation | In the rules (MPF, Python), at a fixed step, with its own random generator; the display only draws the state it is sent. The button goes through MPF anyway, so this adds no round trip, and the test bench plays the mode without Godot | inferred; measure the button-to-picture delay on the slowest board before tuning |
-| Picture | One node with `_draw()` in 128x32 units: sharp in HD by the content scale, and checked on the classic 16-shade panel first (brightness and shape must carry what colour carries in HD) | design |
+| 2D picture | One node with `_draw()` in 128x32 units: sharp in HD by the content scale, and checked on the classic 16-shade panel first (brightness and shape must carry what colour carries in HD) | design |
+| 3D look | A `SubViewport` at the DMD's pixel size, unshaded materials and no lights: the glow lines, the chrome ball and the reflections (the same meshes upside down under a half-transparent floor) are shaders. Plain lit shapes were refused by the owner | observed: owner's review, software rendering; frame rate on a cabinet not measured |
+| Costly shaders | Noise used by several materials (sky, mirrors) is drawn once into a texture by a `SubViewport` with `UPDATE_ONCE`. Store it as sRGB and convert by hand in the shader: with `source_color` it came back too bright in the Compatibility renderer | observed, Godot 4.6.3 |
+| Glass | Transparent instances of one `MultiMesh` are drawn in instance order: fill it far to near. Order the layers with `render_priority`, not with `sorting_offset` (a big custom AABB makes the distance meaningless and the floor hid the lights) | observed |
+| Start | Build the scenery over several frames at a ball start, draw one picture, and only then tell the rules that the display is ready | code |
+| Course | Send each obstacle once, when it is made, and let the display move it with the same formula and clock; about 170 bytes a state, 2.4 KB for the first | observed |
+| News | Words over the course hide what comes: one line at the top edge | owner decision |
+| Balance | Give the simulation a pilot (it plays the demonstration too) and run it on many seeds, exact, then some steps late, then hands off: every course must be finished by the first and none by the last | observed |
 | Content | Original games (name, rules, look, sound), never a copy of an arcade title; off by default, a row in `docs/rom_differences.md` | rules 1 and 3 above |
 
 ## 3. Owner decisions and ideas not built
@@ -167,4 +174,4 @@ Ask the owner before starting any idea listed there as not built.
 and pictures at 1920x480 and 3840x960 for the owner (render through Xvfb with `--rendering-driver opengl3`;
 `--headless` draws nothing). Bump `frame_text.VERSION` when the text matching changes (it keys the cache).
 
-Last updated 2026-11-23 (section 2c, display scripts on a slow GPU; earlier: 2026-10-16 Scorbit and Wi-Fi from the service menu, section 2b; before: finding what causes a hitch; display options in the service menu; moved to Stern-SAM-Decryption; Tron defaults and decisions to the Tron game page).
+Last updated 2026-12-26 (section 2d, a 3D video mode; earlier: section 2c, display scripts on a slow GPU; earlier: 2026-10-16 Scorbit and Wi-Fi from the service menu, section 2b; before: finding what causes a hitch; display options in the service menu; moved to Stern-SAM-Decryption; Tron defaults and decisions to the Tron game page).
